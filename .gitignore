@@ -27,3 +27,6 @@ student_info.py
 
 # Submission packages
 *.zip
+
+# Course submission copies
+submission/

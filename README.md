@@ -16,6 +16,18 @@ Output: 2001-03-11
 - Visualize self-attention patterns.
 - Compare decoding strategies.
 
+## Sinusoidal Positional Encoding
+
+The transformer uses fixed sinusoidal positional encodings
+with an embedding dimension of 64 and a maximum sequence
+length of 128.
+
+![Positional Encoding](figures/positions.png)
+
+The heatmap illustrates how positional encoding frequencies
+vary across embedding dimensions. Lower dimensions oscillate
+rapidly, while higher dimensions change more gradually.
+
 ## Technologies
 
 - Python

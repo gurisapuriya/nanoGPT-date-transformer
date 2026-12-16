@@ -5,7 +5,7 @@ from attention import MultiHeadSelfAttention
 from feedforward import FeedForward
 
 
-# Post-norm transformer block
+# Configurable post-norm transformer block
 class TransformerBlock(nn.Module):
 
     def __init__(
@@ -16,7 +16,8 @@ class TransformerBlock(nn.Module):
         max_len=128,
         causal=True,
         use_ffn=True,
-        use_skip_norm=True
+        use_skip_norm=True,
+        pos_type="sinusoidal"
     ):
 
         super().__init__()
@@ -26,10 +27,11 @@ class TransformerBlock(nn.Module):
             d_model=d_model,
             n_heads=n_heads,
             max_len=max_len,
-            causal=causal
+            causal=causal,
+            pos_type=pos_type
         )
 
-        # Feed-forward network
+        # Optional feed-forward network
         self.ffn = (
             FeedForward(d_model, d_ff)
             if use_ffn else None
@@ -51,13 +53,17 @@ class TransformerBlock(nn.Module):
 
         # Self-attention sublayer
         attn_out, weights = self.attention(
-            x, padding_mask
+            x,
+            padding_mask
         )
 
         # First residual connection and normalization
         if self.norm1 is not None:
+
             h = self.norm1(x + attn_out)
+
         else:
+
             h = attn_out
 
         # Feed-forward sublayer
@@ -67,11 +73,13 @@ class TransformerBlock(nn.Module):
 
             # Second residual connection and normalization
             if self.norm2 is not None:
+
                 h = self.norm2(h + ffn_out)
+
             else:
+
                 h = ffn_out
 
-        # Return output and attention weights
         return h, weights
 
 
@@ -89,12 +97,14 @@ if __name__ == "__main__":
 
     torch.manual_seed(0)
 
-    # Generate batch
+    # Generate training batch
     X, _ = get_batch(sp["train"])
 
     padding = X.eq(PAD_ID)
 
-    # Initialize components
+    B, T = X.shape
+
+    # Initialize base components
     embed = InputEmbedding(VOCAB_SIZE)
 
     block = TransformerBlock()
@@ -104,18 +114,16 @@ if __name__ == "__main__":
         # Generate embeddings
         x = embed(X)
 
-        # Forward pass through transformer block
+        # Forward pass
         out, weights = block(x, padding)
 
-        B, T = X.shape
-
-        print("\n--- Transformer Block Test ---")
+        print("\n--- Base Transformer Block Test ---")
 
         print("Input shape:", x.shape)
         print("Output shape:", out.shape)
         print("Attention weights:", weights.shape)
 
-        # Verify tensor dimensions
+        # Verify dimensions
         assert out.shape == x.shape
         assert weights.shape == (B, 4, T, T)
 
@@ -132,10 +140,9 @@ if __name__ == "__main__":
 
         print("Post-norm order passed!")
 
-        # Select non-padding token representations
+        # Verify layer normalization
         valid = out[~padding]
 
-        # Calculate per-token mean and standard deviation
         means = valid.mean(dim=-1)
 
         stds = valid.std(
@@ -145,21 +152,58 @@ if __name__ == "__main__":
 
         print("\n--- Layer Normalization Test ---")
 
-        print(
-            "Average mean:",
-            means.mean().item()
-        )
+        print("Average mean:", means.mean().item())
 
         print(
             "Average standard deviation:",
             stds.mean().item()
         )
 
-        # Verify normalization at initialization
         assert means.abs().max() < 1e-5
-
         assert (stds - 1).abs().max() < 1e-3
 
         print("\nPer-token normalization passed!")
+
+        # Test all positional encoding modes
+        print("\n--- Positional Encoding Integration ---")
+
+        for mode in [
+            "sinusoidal",
+            "none",
+            "learned",
+            "rope"
+        ]:
+
+            test_embed = InputEmbedding(
+                VOCAB_SIZE,
+                pos_type=mode
+            )
+
+            test_block = TransformerBlock(
+                pos_type=mode
+            )
+
+            test_x = test_embed(X)
+
+            test_out, test_weights = test_block(
+                test_x,
+                padding
+            )
+
+            print(
+                f"{mode:<15} "
+                f"Output: {test_out.shape}"
+            )
+
+            # Verify shapes
+            assert test_out.shape == (B, T, 64)
+
+            assert test_weights.shape == (B, 4, T, T)
+
+            # Verify positional configuration
+            assert test_block.attention.pos_type == mode
+
+            # Verify numerical stability
+            assert torch.isfinite(test_out).all()
 
         print("\nAll transformer block tests passed!")

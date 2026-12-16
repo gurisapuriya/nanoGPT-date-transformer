@@ -1,0 +1,16 @@
+{
+    "step": 3000,
+    "decoder": "greedy",
+    "max_new_tokens": 48,
+    "longest_train_tokens": 39,
+    "test_in": {
+        "correct": 1000,
+        "total": 1000,
+        "accuracy": 1.0
+    },
+    "test_long": {
+        "correct": 344,
+        "total": 1000,
+        "accuracy": 0.344
+    }
+}

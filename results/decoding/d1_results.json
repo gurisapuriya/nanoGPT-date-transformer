@@ -1,0 +1,77 @@
+{
+  "step": 3000,
+  "seed_per_sampler": 0,
+  "first_per_split": 200,
+  "max_new": 48,
+  "batch_size": 32,
+  "length_penalty": "sum(logp)/length**alpha, EOS included, default alpha 0",
+  "beam_1_equals_greedy": true,
+  "results": {
+    "Greedy": {
+      "test_in": 200,
+      "test_long": 73,
+      "total_correct": 273,
+      "accuracy": 0.6825
+    },
+    "Beam k=2": {
+      "test_in": 200,
+      "test_long": 74,
+      "total_correct": 274,
+      "accuracy": 0.685
+    },
+    "Beam k=3": {
+      "test_in": 200,
+      "test_long": 74,
+      "total_correct": 274,
+      "accuracy": 0.685
+    },
+    "Beam k=5": {
+      "test_in": 200,
+      "test_long": 74,
+      "total_correct": 274,
+      "accuracy": 0.685
+    },
+    "Beam k=3 alpha=0.6": {
+      "test_in": 200,
+      "test_long": 74,
+      "total_correct": 274,
+      "accuracy": 0.685
+    },
+    "Sample T=0.5": {
+      "test_in": 200,
+      "test_long": 72,
+      "total_correct": 272,
+      "accuracy": 0.68
+    },
+    "Sample T=1.0": {
+      "test_in": 200,
+      "test_long": 71,
+      "total_correct": 271,
+      "accuracy": 0.6775
+    },
+    "Sample T=1.5": {
+      "test_in": 180,
+      "test_long": 43,
+      "total_correct": 223,
+      "accuracy": 0.5575
+    },
+    "Sample T=1.5 top-k=3": {
+      "test_in": 198,
+      "test_long": 65,
+      "total_correct": 263,
+      "accuracy": 0.6575
+    },
+    "Sample T=1.5 top-p=0.9": {
+      "test_in": 200,
+      "test_long": 72,
+      "total_correct": 272,
+      "accuracy": 0.68
+    },
+    "Sample T=1.5 min-p=0.1": {
+      "test_in": 200,
+      "test_long": 72,
+      "total_correct": 272,
+      "accuracy": 0.68
+    }
+  }
+}
